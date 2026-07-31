@@ -21,6 +21,31 @@ public class ProdutosControllerTests
     }
 
     [Fact]
+    public async Task ObterTodos_QuandoExistemProdutos_DeveRetornarOkComLista()
+    {
+        // Arrange
+        var listProdutos = new List<ProdutoDto>
+        {
+            new ProdutoDto { Id = 1, Nome = "Teclado", Preco = 99.90m, QuantidadeEstoque = 10, FornecedorId = 1 },
+            new ProdutoDto { Id = 2, Nome = "Mouse", Preco = 49.90m, QuantidadeEstoque = 20, FornecedorId = 1 }
+        };
+
+        var serviceMock = new Mock<IProdutoService>();
+        serviceMock.Setup(s => s.ObterTodosAsync()).ReturnsAsync(listProdutos);
+
+        var controller = new ProdutosController(serviceMock.Object);
+
+        // Act
+        var result = await controller.ObterTodos();
+
+        // Assert
+       var OkResult = Assert.IsType<OkObjectResult>(result);
+        var produtosRetornados = Assert.IsAssignableFrom<IEnumerable<ProdutoDto>>(OkResult.Value);
+        Assert.IsAssignableFrom<IEnumerable<ProdutoDto>>(OkResult.Value);
+
+    }
+
+    [Fact]
     public async Task Criar_ProdutoCriado_DeveRetornarCreatedAtAction()
     {
         var novoProduto = new ProdutoDto { Id = 1, Nome = "Teclado", Preco = 99.90m, QuantidadeEstoque = 10, FornecedorId = 1 };
